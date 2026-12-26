@@ -16,12 +16,29 @@ const formula: Ingredient[] = [
   { grams: 0.3, name: "cedarwood" },
 ];
 
-let total = 0;
-for (const item of formula) total += item.grams;
-if (Math.abs(total - 20) > 0.001) throw new Error(`batch sums to ${total}g, not 20g`);
-const coffee = formula.find((i) => i.name === "black coffee absolute")?.grams ?? 0;
-const vanilla = formula.find((i) => i.name === "vanilla absolute")?.grams ?? 0;
-if (coffee <= vanilla) throw new Error("coffee must stay darker than the vanilla");
+function validateFormula(items: Ingredient[]): void {
+  const seen = new Set<string>();
+  let total = 0;
+  for (const item of items) {
+    if (seen.has(item.name)) throw new Error(`duplicate ingredient: ${item.name}`);
+    seen.add(item.name);
+    if (!Number.isFinite(item.grams) || item.grams <= 0) {
+      throw new Error(`bad weight for ${item.name}`);
+    }
+    total += item.grams;
+  }
+  if (Math.abs(total - 20) > 0.001) throw new Error(`batch sums to ${total}g, not 20g`);
+  const gramsOf = (name: string): number =>
+    items.find((i) => i.name === name)?.grams ?? 0;
+  if (gramsOf("perfumer's alcohol") <= total / 2) {
+    throw new Error("alcohol must carry the batch");
+  }
+  if (gramsOf("black coffee absolute") <= gramsOf("vanilla absolute")) {
+    throw new Error("coffee must stay darker than the vanilla");
+  }
+}
+
+validateFormula(formula);
 
 const weighed = formula.map((i) => `${i.grams}g ${i.name}`).join(", ");
 const recipe =
