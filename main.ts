@@ -19,6 +19,9 @@ const formula: Ingredient[] = [
 let total = 0;
 for (const item of formula) total += item.grams;
 if (Math.abs(total - 20) > 0.001) throw new Error(`batch sums to ${total}g, not 20g`);
+const coffee = formula.find((i) => i.name === "black coffee absolute")?.grams ?? 0;
+const vanilla = formula.find((i) => i.name === "vanilla absolute")?.grams ?? 0;
+if (coffee <= vanilla) throw new Error("coffee must stay darker than the vanilla");
 
 const weighed = formula.map((i) => `${i.grams}g ${i.name}`).join(", ");
 const recipe =
